@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chai Safar: QR code for reps</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b7d73">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="css/app.css">
+<style>
+#app { background: #0b7d73; }
+.code { background: #fff; border-radius: 26px; padding: 14px; width: 74vw; max-width: 300px; max-height: 44vh; margin: 0 auto; box-shadow: 0 12px 24px #2b114055; }
+.code svg { display: block; width: 100%; height: auto; max-height: calc(44vh - 28px); }
+.ui { color: #fff; }
+</style>
+</head>
+<body>
+<main id="app">
+  <section class="ui">
+    <div class="truck" style="margin-bottom:16px"></div>
+    <h1 class="t c">Scan to play</h1>
+    <p class="c" style="font-weight:600;margin-top:4px">Ask the doctor to point their camera here</p>
+    <div class="sp"></div>
+    <div class="code" id="code" role="img" aria-label="QR code that opens the quiz"></div>
+    <p class="c s" id="link" style="margin-top:12px;font-weight:600;word-break:break-all"></p>
+    <div class="sp"></div>
+    <p class="c" style="font-weight:600;margin-bottom:8px">No phone handy?</p>
+    <a class="b sun" href="index.html">Play on this phone</a>
+  </section>
+</main>
+<script src="js/qr.js"></script>
+<script>
+(function () {
+  function size() { document.documentElement.style.setProperty('--vh', window.innerHeight + 'px'); }
+  size(); window.addEventListener('resize', size);
+  var url = location.href.split('#')[0].split('?')[0].replace(/rep(\.html)?$/, '');
+  var q = qrcode(0, 'M'); q.addData(url); q.make();
+  var n = q.getModuleCount(), d = '';
+  for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) if (q.isDark(y, x)) d += 'M' + x + ' ' + y + 'h1v1h-1z';
+  document.getElementById('code').innerHTML = '<svg viewBox="-1 -1 ' + (n + 2) + ' ' + (n + 2) + '" shape-rendering="crispEdges" aria-hidden="true"><path d="' + d + '" fill="#2b1140"/></svg>';
+  var here = /^(localhost|127\.|\[::1\])/.test(location.hostname);
+  document.getElementById('link').textContent = here ? 'This code will work once the quiz is online.' : url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+})();
+</script>
+</body>
+</html>

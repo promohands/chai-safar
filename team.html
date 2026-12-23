@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chai Safar: Getz dashboard</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b7d73">
+<link rel="icon" href="img/icon.png">
+<link rel="stylesheet" href="css/app.css">
+<style>
+html, body { height: auto; } body { overflow: auto; background: #fff3df; color-scheme: light; }
+:root { --mark: #0b7d73; --rule: #e6dccb; --soft: #5d4b6c; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 max(4vw, 16px); }
+header { background: var(--teal); color: #fff; padding: 22px 0; } header .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+header h1 { font: 400 34px/1.1 Shrikhand, Georgia, serif; } header a { color: #fff; font-weight: 600; padding: 10px 0; }
+.note { background: #ffe3a8; font-weight: 600; padding: 10px 0; font-size: 15.5px; }
+.filters { display: flex; flex-wrap: wrap; margin: 20px -6px 6px; } .filters label { margin: 6px; font-size: 14.5px; font-weight: 600; flex: 0 1 230px; min-width: 150px; }
+select { display: block; width: 100%; margin-top: 4px; min-height: 46px; border-radius: 12px; border: 2px solid #cdbfa6; background: #fff; padding: 8px 12px; font-size: 16px; color: var(--ink); }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-gap: 16px; margin: 14px 0 40px; }
+.box { background: #fff; border-radius: 18px; padding: 18px; min-width: 0; grid-column: span 6; } .box h2 { font-size: 19px; line-height: 1.25; } .box .s { color: var(--soft); }
+.tile { grid-column: span 3; padding: 16px 18px; } .tile b { display: block; font-size: 34px; line-height: 1.15; font-weight: 600; } .tile span { color: var(--soft); font-weight: 600; font-size: 15px; } .wide { grid-column: 1 / -1; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; margin-bottom: 10px; } .head > div { flex: 1 1 240px; }
+.mini { min-height: 42px; border-radius: 99px; padding: 8px 16px; font-weight: 600; font-size: 15px; box-shadow: inset 0 0 0 2px #cdbfa6; background: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; } th { text-align: left; font-size: 14.5px; color: var(--soft); font-weight: 600; } th, td { padding: 9px 8px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; } td.r, th.r { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; } tr.me td { background: #ffe3a8; } .under { display: none; }
+/* columns: how many doctors got each score */
+.cols { position: relative; height: 210px; margin: 26px 0 0 30px; border-bottom: 1px solid #b9ab94; } .cols .g { position: absolute; left: 0; right: 0; border-top: 1px solid var(--rule); } .cols .g i { position: absolute; right: calc(100% + 8px); top: -10px; font-style: normal; font-size: 13.5px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.cols .c1 { position: absolute; bottom: 0; top: 0; padding: 0; } .c1 u { position: absolute; bottom: 0; left: 50%; width: 24px; margin-left: -12px; background: var(--mark); border-radius: 4px 4px 0 0; } .c1 b { position: absolute; left: 0; right: 0; text-align: center; font-size: 14.5px; font-weight: 600; } .c1 em { position: absolute; left: 0; right: 0; top: calc(100% + 6px); text-align: center; font-style: normal; font-size: 14.5px; color: var(--soft); }
+.axis { text-align: center; margin: 32px 0 0 30px; font-size: 14.5px; color: var(--soft); }
+/* rows: right answers per question */
+.rows { list-style: none; margin: 14px 0 0; padding: 0; } .rows button { display: block; width: 100%; text-align: left; padding: 6px 0; font-size: 15.5px; line-height: 1.3; } .rows span.line { display: flex; align-items: center; margin-top: 4px; } .rows u { display: block; height: 14px; background: var(--mark); border-radius: 0 4px 4px 0; } .rows b { margin-left: 8px; font-weight: 600; font-size: 15px; }
+.c1:hover u, .c1:focus u, .rows button:hover u, .rows button:focus u { filter: brightness(1.22); }
+#tip { position: fixed; z-index: 9; pointer-events: none; background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 12px; font-size: 14.5px; line-height: 1.3; max-width: 240px; } #tip b { display: block; font-size: 17px; }
+.win { display: flex; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--rule); } .win:last-child { border: 0; } .win i { font: 400 30px/1 Shrikhand, Georgia, serif; width: 44px; } .win span { flex: 1; } .win > b { font-size: 18px; }
+.tag2 { display: inline-block; border-radius: 99px; padding: 3px 10px; font-size: 14px; font-weight: 600; background: #ffe3a8; } .tag2.off { background: #efe7da; color: var(--soft); }
+@media (max-width: 860px) { .box { grid-column: 1 / -1; } .tile { grid-column: span 6; } }
+@media (max-width: 560px) { header h1 { font-size: 28px; } .tile b { font-size: 28px; } .hide { display: none; } .under { display: block; font-size: 14px; color: var(--soft); } .filters label { flex: 1 1 100%; margin: 4px 6px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Chai Safar dashboard</h1><a href="index.html">Open the quiz</a></div></header>
+<p class="note"><span class="wrap" style="display:block">Demo with sample data. Doctors, scores and percentages are made up, to show what the Getz team would see.</span></p>
+<main class="wrap">
+  <div class="filters">
+    <label>Month<select id="month"></select></label>
+    <label>Product<select id="product"></select></label>
+    <label>City<select id="city"></select></label>
+  </div>
+  <div class="grid">
+    <div class="box tile"><span>Cups poured</span><b id="k1"></b></div>
+    <div class="box tile"><span>Average score</span><b id="k2"></b></div>
+    <div class="box tile"><span>Right answers</span><b id="k3"></b></div>
+    <div class="box tile"><span>Average time</span><b id="k4"></b></div>
+
+    <section class="box"><h2>Winners so far</h2><p class="s">Most right answers first, then the fastest</p><div id="wins"></div></section>
+    <section class="box"><div class="head"><div><h2>How many right answers doctors get</h2><p class="s">Doctors by score out of 7, sample data</p></div><button class="mini" id="t1" aria-expanded="false">Show table</button></div><div id="scores"></div></section>
+    <section class="box wide"><div class="head"><div><h2 id="qh"></h2><p class="s">Share of doctors who got it right, hardest first, sample data</p></div></div><ul class="rows" id="hard"></ul></section>
+
+    <section class="box wide"><div class="head"><div><h2>All results</h2><p class="s" id="count"></p></div><button class="mini" id="csv">Download for Excel</button></div>
+      <table><thead><tr><th>Rank</th><th>Doctor</th><th class="hide">City</th><th class="hide">Product</th><th class="r">Score</th><th class="r">Time</th></tr></thead><tbody id="list"></tbody></table><p class="c" style="margin-top:12px"><button class="mini" id="more"></button></p></section>
+
+    <section class="box wide"><h2>Questions for each month</h2><p class="s" style="margin-bottom:8px">12 cities and 3 products make 36 question sets a year. Getz approves each set before its city opens.</p>
+      <table><thead><tr><th>Level</th><th>City and chai</th><th>Question sets</th></tr></thead><tbody id="plan"></tbody></table></section>
+  </div>
+</main>
+<div id="tip" hidden></div>
+<script src="js/data.js"></script>
+<script>
+(function () {
+  'use strict';
+  var S = window.SAFAR, $ = function (i) { return document.getElementById(i); }, all = false;
+  function el(tag, props) { var e = document.createElement(tag), i; for (i in props || {}) { if (i === 'style') e.style.cssText = props[i]; else if (i in e) e[i] = props[i]; else e.setAttribute(i, props[i]); } for (i = 2; i < arguments.length; i++) if (arguments[i] !== null) e.appendChild(typeof arguments[i] === 'object' ? arguments[i] : document.createTextNode(arguments[i])); return e; }
+  function clock(s) { s = Math.round(s); var r = s % 60; return Math.floor(s / 60) + ':' + (r < 10 ? '0' : '') + r; }
+  function fill(sel, list) { list.forEach(function (o) { sel.appendChild(el('option', { value: o[0], disabled: !!o[2] }, o[1])); }); }
+
+  var players = S.players.slice();
+  try { var mine = JSON.parse(localStorage.getItem('chai-safar-demo')), done = mine && mine.plays && mine.plays[mine.city]; for (var k in done || {}) players.push({ name: 'You (on this phone)', city: S.doctors[mine.code].city, product: k, score: done[k].score, time: done[k].ms / 1000, me: true }); } catch (e) { /* no saved game */ }
+  players.sort(function (a, b) { return b.score - a.score || a.time - b.time; });
+
+  /* made-up difficulty for each question: the same every time */
+  var seed = 77, rates = [];
+  Object.keys(S.questions).forEach(function (p) { S.questions[p].forEach(function (q, i) { seed = seed * 16807 % 2147483647; rates.push({ p: p, q: (q.c ? q.c + ' ' : '') + q.q, a: q.a[0], v: Math.max(24, Math.min(96, Math.round(92 - i * 7 + (seed / 2147483647 - 0.5) * 26))) }); }); });
+
+  fill($('month'), S.cities.map(function (c, i) { return [c.id, 'Level ' + (i + 1) + ', ' + c.name + (i ? ' (not open yet)' : ''), i > 0]; }));
+  fill($('product'), [['', 'All products']].concat(Object.keys(S.products).map(function (p) { return [p, S.products[p].name]; })));
+  fill($('city'), [['', 'All cities']].concat(players.map(function (p) { return p.city; }).filter(function (c, i, a) { return a.indexOf(c) === i; }).sort().map(function (c) { return [c, c]; })));
+
+  /* tooltip: same details on hover and on keyboard focus */
+  var tip = $('tip');
+  function hint(node, value, label) {
+    function show(x, y) { tip.textContent = ''; tip.appendChild(el('b', null, value)); tip.appendChild(document.createTextNode(label)); tip.hidden = false; var w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px'; tip.style.top = (y - h - 14 < 4 ? y + 18 : y - h - 14) + 'px'; }
+    node.addEventListener('pointermove', function (e) { show(e.clientX, e.clientY); });
+    node.addEventListener('focus', function () { var r = node.getBoundingClientRect(); show(r.left + r.width / 2, r.top + 20); });
+    ['pointerleave', 'blur'].forEach(function (n) { node.addEventListener(n, function () { tip.hidden = true; }); });
+  }
+  var asTable = false;
+  function scores(rows) {
+    var n = [0, 0, 0, 0, 0, 0, 0, 0], box = $('scores'); rows.forEach(function (p) { n[p.score]++; }); box.textContent = '';
+    if (asTable) { var tb = el('tbody'); n.forEach(function (v, i) { tb.appendChild(el('tr', null, el('td', null, i + ' of 7'), el('td', { className: 'r' }, v))); }); box.appendChild(el('table', null, el('thead', null, el('tr', null, el('th', null, 'Score'), el('th', { className: 'r' }, 'Doctors'))), tb)); return; }
+    var top = Math.max.apply(null, n), step = top > 20 ? 10 : top > 8 ? 5 : top > 3 ? 2 : 1, max = Math.max(step, Math.ceil(top / step) * step), c = el('div', { className: 'cols' });
+    for (var g = step; g <= max; g += step) c.appendChild(el('div', { className: 'g', style: 'bottom:' + g / max * 100 + '%' }, el('i', null, g)));
+    n.forEach(function (v, i) { var h = v / max * 100, b = el('button', { className: 'c1', style: 'left:' + i * 12.5 + '%;width:12.5%', 'aria-label': v + ' doctors got ' + i + ' of 7' }, el('u', { style: 'height:' + h + '%' }), v === top && v ? el('b', { style: 'bottom:calc(' + h + '% + 3px)' }, v) : null, el('em', null, i)); hint(b, v + (v === 1 ? ' doctor' : ' doctors'), i + ' of 7 right'); c.appendChild(b); });
+    box.appendChild(c); box.appendChild(el('p', { className: 'axis' }, 'Right answers out of 7'));
+  }
+  function draw() {
+    var p = $('product').value, c = $('city').value, rows = players.filter(function (r) { return (!p || r.product === p) && (!c || r.city === c); }), n = rows.length, sum = function (f) { return rows.reduce(function (t, r) { return t + r[f]; }, 0); };
+    $('k1').textContent = n; $('k2').textContent = n ? (sum('score') / n).toFixed(1) + ' of 7' : 'None yet'; $('k3').textContent = n ? Math.round(sum('score') / n / 7 * 100) + '%' : 'None yet'; $('k4').textContent = n ? clock(sum('time') / n) : 'None yet';
+    var w = $('wins'); w.textContent = ''; rows.slice(0, 3).forEach(function (r, i) { w.appendChild(el('div', { className: 'win' }, el('i', null, i + 1), el('span', null, el('b', null, r.name), el('br'), el('span', { className: 's' }, S.products[r.product].name + ', ' + r.city)), el('b', null, r.score + '/7 in ' + clock(r.time)))); }); if (!n) w.appendChild(el('p', { style: 'padding:14px 0' }, 'No cups poured for this choice yet.'));
+    scores(rows);
+    $('qh').textContent = p ? S.products[p].name + ' questions' : 'Hardest questions';
+    var h = $('hard'); h.textContent = ''; rates.filter(function (r) { return !p || r.p === p; }).sort(function (a, b) { return a.v - b.v; }).slice(0, 7).forEach(function (r) { var b = el('button', { 'aria-label': r.q + ' ' + r.v + '% right' }, r.q, el('span', { className: 'line' }, el('u', { style: 'width:' + r.v * 0.88 + '%' }), el('b', null, r.v + '%'))); hint(b, r.v + '% right', S.products[r.p].name + '. Right answer: ' + r.a); h.appendChild(el('li', null, b)); });
+    var t = $('list'); t.textContent = ''; rows.slice(0, all ? n : 10).forEach(function (r, i) { t.appendChild(el('tr', { className: r.me ? 'me' : '' }, el('td', null, i + 1), el('td', null, r.name, el('span', { className: 'under' }, S.products[r.product].name + ', ' + r.city)), el('td', { className: 'hide' }, r.city), el('td', { className: 'hide' }, S.products[r.product].name), el('td', { className: 'r' }, r.score + '/7'), el('td', { className: 'r' }, clock(r.time)))); });
+    $('count').textContent = n + (n === 1 ? ' cup' : ' cups') + ' poured'; $('more').hidden = n <= 10; $('more').textContent = all ? 'Show the first 10' : 'Show all ' + n;
+    draw.rows = rows;
+  }
+  S.cities.forEach(function (c, i) { $('plan').appendChild(el('tr', null, el('td', null, i + 1), el('td', null, el('b', null, c.name), ', ' + (c.proper ? c.chai : c.chai.charAt(0).toLowerCase() + c.chai.slice(1))), el('td', null, el('span', { className: 'tag2' + (i ? ' off' : '') }, i ? 'To write' : '3 sample sets, need medical review')))); });
+  ['product', 'city'].forEach(function (i) { $(i).addEventListener('change', function () { all = false; draw(); }); });
+  $('more').addEventListener('click', function () { all = !all; draw(); });
+  $('t1').addEventListener('click', function () { asTable = !asTable; this.textContent = asTable ? 'Show chart' : 'Show table'; this.setAttribute('aria-expanded', asTable); scores(draw.rows); });
+  $('csv').addEventListener('click', function () {
+    var q = function (v) { v = String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var text = '\ufeff' + [['Rank', 'Doctor', 'City', 'Product', 'Score out of 7', 'Seconds']].concat(draw.rows.map(function (r, i) { return [i + 1, r.name, r.city, S.products[r.product].name, r.score, r.time.toFixed(1)]; })).map(function (r) { return r.map(q).join(','); }).join('\r\n');
+    var a = el('a', { href: URL.createObjectURL(new Blob([text], { type: 'text/csv' })), download: 'chai-safar-sample-results.csv' }); document.body.appendChild(a); a.click(); a.remove();
+  });
+  draw();
+})();
+</script>
+</body>
+</html>
