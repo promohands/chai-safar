@@ -111,6 +111,7 @@ button.pill { min-height: 40px; }
 .o:disabled { cursor: default; }
 .shout { position: absolute; left: 0; right: 0; top: 23%; text-align: center; pointer-events: none; animation: pop .5s both; }
 .shout .ur { display: inline-block; background: var(--ink); color: #fff; border-radius: 26px; padding: 0 26px 8px; font-size: 27px; font-weight: 700; }
+.cheer { display: inline-block; background: var(--ink); color: #fff; border-radius: 28px; padding: 11px 26px 13px; font: 400 31px/1.1 Shrikhand, Georgia, serif; white-space: nowrap; }
 @keyframes pop { 0% { opacity: 0; transform: scale(.6); } 60% { opacity: 1; transform: scale(1.08); } 100% { transform: none; } }
 
 /* leaderboard */

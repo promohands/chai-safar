@@ -3,6 +3,9 @@
 window.SAFAR = {
   seconds: 20,
 
+  /* shown on right answers: the first one for the first right answer, and so on */
+  cheers: ['Chai-five!', 'Perfect brew!', 'Well poured!', 'Spot on!', 'Tea-rrific!', 'Smooth sip!', 'Top of the pot!'],
+
   /* mid / foam: colour of the chai in a glass. brew: top colour, bottom colour, foam and toppings on the question screen. */
   cities: [
     { id: 'karachi', name: 'Karachi', chai: 'Doodh patti', mid: '#cf7634', foam: '#f5d3a8', brew: ['#d98d4c', '#b8652c', '#f5d3a8', 'none'], playable: true, night: true },

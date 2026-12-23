@@ -249,7 +249,7 @@
       if (n === 0) { b.classList.add('right'); b.insertAdjacentHTML('beforeend', `<em>${ok ? 'Right!' : 'Right answer'}</em>`); }
       else if (n === i) { b.classList.add('wrong'); b.insertAdjacentHTML('beforeend', '<em>Not this one</em>'); } else b.classList.add('dim');
     });
-    if (ok || i < 0) el.insertAdjacentHTML('beforeend', `<div class="shout" role="status"><span class="ur" lang="ur">${ok ? 'شاباش!' : 'چائے ٹھنڈی ہو گئی'}</span>${ok ? '' : '<br><span class="pill" style="margin-top:6px">The chai went cold</span>'}</div>`);
+    if (ok || i < 0) el.insertAdjacentHTML('beforeend', `<div class="shout" role="status">${ok ? `<span class="cheer">${S.cheers[(v.answers.reduce((n, x) => n + x[0], 0) - 1) % S.cheers.length]}</span>` : '<span class="ur" lang="ur">چائے ٹھنڈی ہو گئی</span><br><span class="pill" style="margin-top:6px">The chai went cold</span>'}</div>`);
     if (navigator.vibrate) try { navigator.vibrate(ok ? 25 : [30, 60, 30]); } catch (e) { /* ignore */ }
     later(() => nextQuestion(), ok ? 1150 : 2100);
   }
